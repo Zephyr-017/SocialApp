@@ -1,8 +1,6 @@
-// utils/notifications.js
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-// Konfigurasi handler agar notifikasi muncul saat aplikasi sedang dibuka (foreground)
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -12,9 +10,7 @@ Notifications.setNotificationHandler({
   }),
 });
 
-// Dapatkan Expo Push Token untuk push notification
 export async function registerForPushNotifications() {
-  // 1. Setup channel untuk Android (Wajib untuk Android 8+)
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'default',
@@ -24,7 +20,6 @@ export async function registerForPushNotifications() {
     });
   }
 
-  // 2. Minta Izin
   const { status: existingStatus } = await Notifications.getPermissionsAsync();
   let finalStatus = existingStatus;
   if (existingStatus !== 'granted') {
@@ -38,7 +33,7 @@ export async function registerForPushNotifications() {
 
   return null;
 }
-// Jadwalkan notifikasi lokal
+
 export async function scheduleLocalNotification(judul, isi, detik) {
   try {
     const settings = await Notifications.getPermissionsAsync();
@@ -52,7 +47,7 @@ export async function scheduleLocalNotification(judul, isi, detik) {
       content: {
         title: judul,
         body: isi,
-        data: { screen: 'HomeScreen' }, // payload untuk deep link
+        data: { screen: 'HomeScreen' },
         sound: true,
       },
       trigger: {
@@ -66,7 +61,6 @@ export async function scheduleLocalNotification(judul, isi, detik) {
     console.error('Error saat menjadwalkan notifikasi:', error);
   }
 }
-// Batalkan semua notifikasi terjadwal
 export async function cancelAllNotifications() {
   await Notifications.cancelAllScheduledNotificationsAsync();
 }

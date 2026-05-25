@@ -8,7 +8,6 @@ export default function ProfileScreen() {
   const { posts } = useContext(PostContext);
   const { image, pickAndCompressImage, removeImage } = useImagePicker();
 
-  // Hanya tampilkan postingan milik 'Saya'
   const myPosts = posts.filter(post => post.user === 'Saya');
 
   const renderPost = ({ item }) => (
@@ -22,7 +21,7 @@ export default function ProfileScreen() {
           <Image source={{ uri: image }} style={styles.profileImage} />
         ) : (
           <View style={styles.placeholder}>
-            <Text style={{color: 'gray'}}>Belum ada foto</Text>
+            <Text style={{ color: 'gray' }}>Belum ada foto</Text>
           </View>
         )}
         <Text style={styles.title}>Profil Saya</Text>

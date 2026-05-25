@@ -4,9 +4,6 @@ import MapView, { Marker, Circle } from 'react-native-maps';
 import { useLocation } from '../hooks/useLocation';
 export default function MapScreen() {
   const { loc, error, requestPermission } = useLocation();
-
-  // Bikin dummy marker untuk "user lain" berdasarkan posisi user saat ini
-  // Hooks harus dipanggil sebelum early return (aturan React)
   const nearbyUsers = useMemo(() => {
     if (!loc) return [];
     return [
@@ -21,7 +18,7 @@ export default function MapScreen() {
       }
     }));
   }, [loc?.latitude, loc?.longitude]);
-  
+
   if (error) {
     return (
       <View style={styles.center}>
@@ -44,15 +41,12 @@ export default function MapScreen() {
         latitudeDelta: 0.01,
         longitudeDelta: 0.01,
       }}>
-      {/* Pin posisi user */}
       <Marker
         coordinate={loc}
         title='Posisi Saya'
         description='Lokasi saat ini'
         pinColor='blue'
       />
-      
-      {/* Pin User Lain */}
       {nearbyUsers.map(user => (
         <Marker
           key={user.id}
@@ -62,8 +56,7 @@ export default function MapScreen() {
           pinColor='red'
         />
       ))}
-      
-      {/* Lingkaran radius 200m */}
+
       <Circle
         center={loc}
         radius={200}

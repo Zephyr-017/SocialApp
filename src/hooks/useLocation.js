@@ -1,4 +1,3 @@
-// hooks/useLocation.js
 import { useState, useEffect } from 'react';
 import { Linking, Alert } from 'react-native';
 import * as Location from 'expo-location';
@@ -8,7 +7,7 @@ export function useLocation() {
   const requestPermission = async () => {
     setError(null);
     const { status, canAskAgain } = await Location.requestForegroundPermissionsAsync();
-    
+
     if (status !== 'granted') {
       setError('Izin lokasi ditolak');
       if (!canAskAgain) {
@@ -23,7 +22,7 @@ export function useLocation() {
       }
       return false;
     }
-    
+
     const pos = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
     });
@@ -45,11 +44,9 @@ export function useLocation() {
           (newPos) => setLoc(newPos.coords)
         );
       } else {
-        // Tampilkan tombol Izinkan (jangan otomatis popup)
         setError('Izin lokasi diperlukan');
       }
     })();
-    // WAJIB: hentikan tracking saat komponen unmount
     return () => subscription?.remove();
   }, []);
   return { loc, error, requestPermission };

@@ -7,30 +7,26 @@ export default function CameraPreview({ camRef, facing, setFacing, flash, setFla
   return (
     <View style={{ flex: 1 }}>
       <CameraView ref={camRef} style={{ flex: 1 }} facing={facing} flash={flash} />
-      
-      {/* Flash Toggle */}
-      <TouchableOpacity 
-        style={styles.flashButton} 
+
+      <TouchableOpacity
+        style={styles.flashButton}
         onPress={() => setFlash(f => f === 'off' ? 'on' : 'off')}
       >
         <Ionicons name={flash === 'on' ? "flash" : "flash-off"} size={24} color="white" />
       </TouchableOpacity>
 
-      {/* Countdown Text */}
       {countdown > 0 && (
         <View style={styles.countdownContainer}>
           <Text style={styles.countdownText}>{countdown}</Text>
         </View>
       )}
 
-      {/* Shutter Button */}
       <View style={styles.shutterContainer}>
         <TouchableOpacity style={styles.shutterButton} onPress={handleShutter}>
           <View style={styles.shutterInner} />
         </TouchableOpacity>
       </View>
 
-      {/* Flip Camera */}
       <TouchableOpacity style={styles.flipButton} onPress={() => setFacing(f => f === 'back' ? 'front' : 'back')}>
         <Ionicons name="camera-reverse" size={24} color="white" />
       </TouchableOpacity>

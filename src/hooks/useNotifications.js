@@ -4,7 +4,6 @@ import { registerForPushNotifications, scheduleLocalNotification } from '../util
 
 export const useNotifications = () => {
   useEffect(() => {
-    // Daftarkan push token saat awal
     registerForPushNotifications();
   }, []);
 

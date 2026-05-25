@@ -14,14 +14,14 @@ export default function CreateScreen({ navigation }) {
   const { addPost } = useContext(PostContext);
   const [camPerm, requestCamPerm] = useCameraPermissions();
   const [mediaPerm, requestMediaPerm] = MediaLibrary.usePermissions();
-  
+
   const [photos, setPhotos] = useState([]);
-  const [selectedPhoto, setSelectedPhoto] = useState(null); // URI string
-  const [isCameraMode, setIsCameraMode] = useState(false); // Default ke foto terbaru dari galeri
-  
-  const [step, setStep] = useState(1); // 1 = Pilih/Foto, 2 = Caption
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [isCameraMode, setIsCameraMode] = useState(false);
+
+  const [step, setStep] = useState(1);
   const [caption, setCaption] = useState('');
-  
+
   const [facing, setFacing] = useState('back');
   const [flash, setFlash] = useState('off');
   const [countdown, setCountdown] = useState(0);
@@ -29,7 +29,6 @@ export default function CreateScreen({ navigation }) {
 
   useEffect(() => {
     const askPermissions = async () => {
-      // Jika izin belum diberikan, otomatis minta
       if (mediaPerm && mediaPerm.status === 'undetermined') {
         await requestMediaPerm();
       }
@@ -41,7 +40,6 @@ export default function CreateScreen({ navigation }) {
   }, [mediaPerm?.status, camPerm?.status]);
 
   useEffect(() => {
-    // Load photos jika izin media sudah diberikan
     if (mediaPerm?.status === 'granted') {
       loadPhotos();
     }
@@ -54,13 +52,11 @@ export default function CreateScreen({ navigation }) {
       sortBy: [[MediaLibrary.SortBy.creationTime, false]],
     });
     setPhotos(assets);
-    
+
     if (assets.length > 0) {
-      // Default: Tampilkan gambar terakhir yang disimpan di layar preview
       setSelectedPhoto(assets[0].uri);
       setIsCameraMode(false);
     } else {
-      // Jika galeri kosong melompong, barulah default ke mode kamera
       setIsCameraMode(true);
     }
   };
@@ -73,8 +69,7 @@ export default function CreateScreen({ navigation }) {
       [{ resize: { width: 800 } }],
       { compress: 0.75, format: ImageManipulator.SaveFormat.JPEG }
     );
-    
-    // Simpan foto hasil jepretan ke album Galeri perangkat
+
     try {
       if (mediaPerm?.status === 'granted') {
         await MediaLibrary.saveToLibraryAsync(resized.uri);
@@ -82,12 +77,12 @@ export default function CreateScreen({ navigation }) {
     } catch (error) {
       console.log('Gagal menyimpan ke galeri:', error);
     }
-    
+
     return resized.uri;
   };
 
   const handleShutter = () => {
-    if (countdown > 0) return; // Cegah pencet berkali-kali
+    if (countdown > 0) return;
     let count = 3;
     setCountdown(count);
     const timer = setInterval(() => {
@@ -127,29 +122,26 @@ export default function CreateScreen({ navigation }) {
     addPost(newPost);
 
     Alert.alert('Berhasil', 'Postingan berhasil dibuat!');
-    // Reset state
     setStep(1);
     setCaption('');
     setIsCameraMode(false);
     setSelectedPhoto(photos.length > 0 ? photos[0].uri : null);
-    // Navigasi ke Home
     if (navigation) {
       navigation.navigate('Home');
     }
   };
 
-  // ----- UI: Izin Belum Diberikan -----
   if (!camPerm?.granted || !mediaPerm?.granted) {
     const handleRequestPerms = async () => {
       let cPerm = camPerm;
       let mPerm = mediaPerm;
-      
+
       if (!cPerm?.granted) cPerm = await requestCamPerm();
       if (!mPerm?.granted) mPerm = await requestMediaPerm();
-      
+
       const cBlocked = !cPerm?.granted && cPerm?.canAskAgain === false;
       const mBlocked = !mPerm?.granted && mPerm?.canAskAgain === false;
-      
+
       if (cBlocked || mBlocked) {
         Alert.alert(
           "Akses Diblokir",
@@ -172,11 +164,9 @@ export default function CreateScreen({ navigation }) {
     );
   }
 
-  // ----- UI: Step 2 (Caption) -----
   if (step === 2) {
     return (
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : null}>
-        {/* Header Step 2 */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => setStep(1)} style={{ padding: 5 }}>
             <Ionicons name="arrow-back" size={28} color="black" />
@@ -186,8 +176,7 @@ export default function CreateScreen({ navigation }) {
             <Text style={styles.headerAction}>Bagikan</Text>
           </TouchableOpacity>
         </View>
-        
-        {/* Body Step 2 */}
+
         <View style={styles.captionContainer}>
           <Image source={{ uri: selectedPhoto }} style={styles.captionImage} />
           <TextInput
@@ -204,10 +193,8 @@ export default function CreateScreen({ navigation }) {
     );
   }
 
-  // ----- UI: Step 1 (Galeri / Kamera) -----
   return (
     <View style={styles.container}>
-      {/* Header Step 1 */}
       <View style={styles.header}>
         <Text style={styles.headerTitleLeft}>Postingan Baru</Text>
         <TouchableOpacity onPress={handleNext} style={{ padding: 5 }}>
@@ -215,10 +202,9 @@ export default function CreateScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      {/* Top Half: Preview */}
       <View style={styles.previewContainer}>
         {isCameraMode ? (
-          <CameraPreview 
+          <CameraPreview
             camRef={camRef}
             facing={facing}
             setFacing={setFacing}
@@ -232,14 +218,13 @@ export default function CreateScreen({ navigation }) {
             <Image source={{ uri: selectedPhoto }} style={{ flex: 1 }} resizeMode="cover" />
           ) : (
             <View style={[styles.center, { backgroundColor: '#f9f9f9' }]}>
-              <Text style={{color: '#999'}}>Belum ada foto</Text>
+              <Text style={{ color: '#999' }}>Belum ada foto</Text>
             </View>
           )
         )}
       </View>
 
-      {/* Bottom Half: Grid */}
-      <PhotoGrid 
+      <PhotoGrid
         photos={photos}
         isCameraMode={isCameraMode}
         setIsCameraMode={setIsCameraMode}
@@ -256,17 +241,14 @@ const styles = StyleSheet.create({
   permissionText: { fontSize: 16, fontWeight: 'bold', marginBottom: 20, textAlign: 'center' },
   blackButton: { backgroundColor: '#111', padding: 15, borderRadius: 30, alignItems: 'center', width: '100%' },
   buttonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
-  
-  // Header
+
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 15, borderBottomWidth: 1, borderBottomColor: '#eee', backgroundColor: '#fff' },
   headerTitle: { fontSize: 18, fontWeight: 'bold' },
   headerTitleLeft: { fontSize: 20, fontWeight: 'bold' },
   headerAction: { color: '#000', fontSize: 16, fontWeight: 'bold' },
 
-  // Step 1: Preview Container
-  previewContainer: { width: '100%', height: width, backgroundColor: '#000' }, // Square aspect ratio
+  previewContainer: { width: '100%', height: width, backgroundColor: '#000' },
 
-  // Step 2: Caption
   captionContainer: { flexDirection: 'row', padding: 15, borderBottomWidth: 1, borderBottomColor: '#eee' },
   captionImage: { width: 60, height: 60, borderRadius: 8, marginRight: 15 },
   captionInput: { flex: 1, fontSize: 16, minHeight: 60, textAlignVertical: 'top' },

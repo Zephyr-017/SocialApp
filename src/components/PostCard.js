@@ -27,13 +27,12 @@ export default function PostCard({ post }) {
         Alert.alert('Izin Ditolak', 'Duh, izin akses galeri ditolak.');
         return;
       }
-      
+
       let localUri = post.image;
-      // Jika image dari internet (dummy picsum), download ke cache dulu
       if (post.image.startsWith('http')) {
         localUri = await downloadAndCache(post.image);
       }
-      
+
       await MediaLibrary.saveToLibraryAsync(localUri);
       Alert.alert('Sukses', 'Gambar berhasil disimpan ke Galeri!');
     } catch (e) {
@@ -65,7 +64,7 @@ export default function PostCard({ post }) {
         )}
       </View>
       <Image source={{ uri: post.image }} style={styles.image} />
-      
+
       <View style={styles.igActions}>
         <TouchableOpacity style={styles.actionButton}>
           <Ionicons name="heart-outline" size={28} color="black" />

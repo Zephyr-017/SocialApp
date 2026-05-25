@@ -16,7 +16,7 @@ export const PostProvider = ({ children }) => {
       try {
         const savedPosts = await loadData();
         console.log("Load data dari FileSystem:", savedPosts ? savedPosts.length : "kosong");
-        // Kalau file sudah ada isinya, kita pakai itu. Jika kosong/null, tetap pakai initialPosts
+
         if (savedPosts && savedPosts.length > 0) {
           setPosts(savedPosts);
         }
@@ -28,11 +28,9 @@ export const PostProvider = ({ children }) => {
   }, []);
 
   const addPost = async (newPost) => {
-    // Taruh post baru di paling atas (index 0)
     const newPostsArray = [newPost, ...posts];
     setPosts(newPostsArray);
-    
-    // Simpan data terbaru ke dalam penyimpanan perangkat
+
     try {
       await saveData(newPostsArray);
       console.log("Berhasil simpan ke FileSystem!");
